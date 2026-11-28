@@ -1,5 +1,7 @@
 using System.Linq;
+#if UNITY_EDITOR
 using UnityEditor.SceneManagement;
+#endif
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
@@ -92,10 +94,14 @@ namespace TaloGameServices.Sample.SavesDemo
             var currentPath = activeScene.path.Split($"Levels/{activeScene.name}.unity")[0];
             var path = $"{currentPath}{newSceneName}.unity";
 
+#if UNITY_EDITOR
             EditorSceneManager.LoadSceneAsyncInPlayMode(path, new()
             {
                 loadSceneMode = LoadSceneMode.Single
             });
+#else
+            SceneManager.LoadSceneAsync(newSceneName.Split('/')[^1]);
+#endif
         }
     }
 }
