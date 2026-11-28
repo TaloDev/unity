@@ -67,6 +67,7 @@ namespace TaloGameServices.Sample.FriendsDemo
             Talo.PlayerRelationships.OnRelationshipRequestReceived += OnRelationshipRequestReceived;
             Talo.PlayerRelationships.OnRelationshipRequestCancelled += OnRelationshipRequestCancelled;
             Talo.PlayerRelationships.OnRelationshipConfirmed += OnRelationshipConfirmed;
+            Talo.PlayerRelationships.OnRelationshipRequestDeclined += OnRelationshipRequestDeclined;
             Talo.PlayerRelationships.OnRelationshipEnded += OnRelationshipEnded;
         }
 
@@ -83,6 +84,7 @@ namespace TaloGameServices.Sample.FriendsDemo
             Talo.PlayerRelationships.OnRelationshipRequestReceived -= OnRelationshipRequestReceived;
             Talo.PlayerRelationships.OnRelationshipRequestCancelled -= OnRelationshipRequestCancelled;
             Talo.PlayerRelationships.OnRelationshipConfirmed -= OnRelationshipConfirmed;
+            Talo.PlayerRelationships.OnRelationshipRequestDeclined -= OnRelationshipRequestDeclined;
             Talo.PlayerRelationships.OnRelationshipEnded -= OnRelationshipEnded;
         }
 
@@ -148,7 +150,7 @@ namespace TaloGameServices.Sample.FriendsDemo
 
         private void OnPendingRequestsUpdated()
         {
-            uiManager.RefreshPendingRequestsList(subscriptionsManager.GetPendingRequests(), OnApproveRequest);
+            uiManager.RefreshPendingRequestsList(subscriptionsManager.GetPendingRequests(), OnApproveRequest, OnDeclineRequest);
             OnPlayersUpdated();
         }
 
@@ -188,6 +190,12 @@ namespace TaloGameServices.Sample.FriendsDemo
         {
             uiManager.AddFeedMessage($"{playerAlias.identifier} accepted your friend request!", FeedMessageColor.Green);
             await subscriptionsManager.LoadFriends();
+            await subscriptionsManager.LoadOutgoingRequests();
+        }
+
+        private async void OnRelationshipRequestDeclined(PlayerAlias playerAlias)
+        {
+            uiManager.AddFeedMessage($"{playerAlias.identifier} declined your friend request", FeedMessageColor.System);
             await subscriptionsManager.LoadOutgoingRequests();
         }
 
@@ -251,6 +259,20 @@ namespace TaloGameServices.Sample.FriendsDemo
             {
                 uiManager.AddFeedMessage("Failed to accept friend request", FeedMessageColor.Red);
             }
+        }
+
+        private async void OnDeclineRequest(PlayerAlias requester)
+        {
+            uiManager.AddFeedMessage($"Declining friend request from {requester.identifier}...", FeedMessageColor.Cyan);
+            var success = await subscriptionsManager.DeclineFriendRequest(requester);
+            if (!success)
+            {
+                uiManager.AddFeedMessage("Failed to decline friend request", FeedMessageColor.Red);
+                return;
+            }
+
+            uiManager.AddFeedMessage($"Declined friend request from {requester.identifier}", FeedMessageColor.System);
+            await RefreshAllData();
         }
 
         private async void OnCancelRequest(PlayerAlias player)

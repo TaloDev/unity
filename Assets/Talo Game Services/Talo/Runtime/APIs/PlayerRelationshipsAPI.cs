@@ -89,6 +89,7 @@ namespace TaloGameServices
         public event Action<PlayerAlias> OnRelationshipRequestReceived;
         public event Action<PlayerAlias> OnRelationshipRequestCancelled;
         public event Action<PlayerAlias> OnRelationshipConfirmed;
+        public event Action<PlayerAlias> OnRelationshipRequestDeclined;
         public event Action<PlayerAlias> OnRelationshipEnded;
 
         public PlayerRelationshipsAPI() : base("v1/players/relationships")
@@ -127,6 +128,18 @@ namespace TaloGameServices
                         if (otherAlias != null)
                         {
                             OnRelationshipConfirmed?.Invoke(otherAlias);
+                        }
+                    }
+                    break;
+
+                case "v1.player-relationships.subscription-declined":
+                    var declinedData = response.GetData<PlayerRelationshipsSubscriptionDeclinedResponse>();
+                    if (declinedData?.subscription != null)
+                    {
+                        var otherAlias = GetOtherAlias(declinedData.subscription);
+                        if (otherAlias != null)
+                        {
+                            OnRelationshipRequestDeclined?.Invoke(otherAlias);
                         }
                     }
                     break;
@@ -242,6 +255,26 @@ namespace TaloGameServices
 
             var options = new GetSubscriptionsOptions { aliasId = playerAliasId };
             var page = await GetSubscriptions(options);
+
+            if (page.subscriptions.Length == 0)
+            {
+                return false;
+            }
+
+            await RevokeSubscription(page.subscriptions[0].id);
+            return true;
+        }
+
+        public async Task<bool> DeclineSubscriptionFrom(int playerAliasId)
+        {
+            Talo.IdentityCheck();
+
+            var options = new GetSubscribersOptions
+            {
+                confirmed = ConfirmedFilter.Unconfirmed,
+                aliasId = playerAliasId
+            };
+            var page = await GetSubscribers(options);
 
             if (page.subscriptions.Length == 0)
             {
