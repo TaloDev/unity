@@ -1,4 +1,6 @@
+#if UNITY_EDITOR
 using UnityEditor.SceneManagement;
+#endif
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
@@ -52,10 +54,14 @@ namespace TaloGameServices.Sample.SavesDemo
             var currentPath = activeScene.path.Split("SavesDemo.unity")[0];
             var path = currentPath + "Levels/CubesLevel1.unity";
 
+#if UNITY_EDITOR
             EditorSceneManager.LoadSceneAsyncInPlayMode(path, new()
             {
                 loadSceneMode = LoadSceneMode.Single
             });
+#else
+            SceneManager.LoadSceneAsync("CubesLevel1");
+#endif
         }
 
         private void SetDocumentVisibility(UIDocument document, DisplayStyle style)

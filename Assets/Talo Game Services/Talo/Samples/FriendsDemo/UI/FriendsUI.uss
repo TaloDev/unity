@@ -48,6 +48,15 @@
     font-size: 14px;
 }
 
+.player-actions {
+    flex-direction: row;
+    align-items: center;
+}
+
+.player-actions .small-button {
+    margin-left: 6px;
+}
+
 .player-status {
     color: rgb(100, 255, 100);
     font-size: 12px;
@@ -65,6 +74,7 @@
     font-size: 14px;
     padding: 6px;
     margin-bottom: 4px;
+    white-space: normal;
 }
 
 .feed-message-system {
