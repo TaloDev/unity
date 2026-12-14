@@ -61,6 +61,11 @@ namespace TaloGameServices.Sample.FriendsDemo
             return await Talo.PlayerRelationships.ConfirmSubscriptionFrom(alias.id);
         }
 
+        public async Task<bool> DeclineFriendRequest(PlayerAlias alias)
+        {
+            return await Talo.PlayerRelationships.DeclineSubscriptionFrom(alias.id);
+        }
+
         public async Task<bool> RemoveFriend(PlayerAlias alias)
         {
             return await Talo.PlayerRelationships.UnsubscribeFrom(alias.id);

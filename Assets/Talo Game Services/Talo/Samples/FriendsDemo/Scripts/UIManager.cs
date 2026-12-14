@@ -121,7 +121,7 @@ namespace TaloGameServices.Sample.FriendsDemo
             }
         }
 
-        public void RefreshPendingRequestsList(List<PlayerAlias> requests, System.Action<PlayerAlias> onApproveRequest)
+        public void RefreshPendingRequestsList(List<PlayerAlias> requests, System.Action<PlayerAlias> onApproveRequest, System.Action<PlayerAlias> onDeclineRequest)
         {
             ClearContainer(pendingRequestsScrollView);
 
@@ -136,7 +136,15 @@ namespace TaloGameServices.Sample.FriendsDemo
 
                 var acceptBtn = new Button(() => onApproveRequest(request)) { text = "Accept" };
                 acceptBtn.AddToClassList("small-button");
-                container.Add(acceptBtn);
+
+                var declineBtn = new Button(() => onDeclineRequest(request)) { text = "Decline" };
+                declineBtn.AddToClassList("small-button");
+
+                var actions = new VisualElement();
+                actions.AddToClassList("player-actions");
+                actions.Add(acceptBtn);
+                actions.Add(declineBtn);
+                container.Add(actions);
 
                 pendingRequestsScrollView.Add(container);
             }
