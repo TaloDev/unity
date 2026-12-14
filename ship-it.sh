@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
+git pull --rebase
+
 VERSION_FILE="Assets/Talo Game Services/Talo/VERSION"
 BUMP=${1:-}
 
